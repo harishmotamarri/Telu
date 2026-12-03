@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: telecom-ai-service
+  namespace: telecom-complaints
+  labels:
+    app: telecom-ai-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: telecom-ai-service
+  template:
+    metadata:
+      labels:
+        app: telecom-ai-service
+    spec:
+      containers:
+      - name: ai-service
+        image: telecom-ai-service:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8000
+        env:
+        - name: GEMINI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: gemini-credentials
+              key: api-key
+        resources:
+          limits:
+            cpu: "2000m"
+            memory: "2048Mi"
+          requests:
+            cpu: "1000m"
+            memory: "1024Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: telecom-ai-service
+  namespace: telecom-complaints
+spec:
+  selector:
+    app: telecom-ai-service
+  ports:
+  - protocol: TCP
+    port: 8000
+    targetPort: 8000
+  type: ClusterIP

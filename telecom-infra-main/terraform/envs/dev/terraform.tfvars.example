@@ -1,0 +1,8 @@
+aws_region        = "us-east-1"
+environment       = "dev"
+vpc_cidr          = "10.0.0.0/16"
+db_name           = "telecom_complaints_dev"
+db_username       = "postgres"
+db_password       = "super-secure-password-here"
+container_port    = 8000
+health_check_path = "/health"

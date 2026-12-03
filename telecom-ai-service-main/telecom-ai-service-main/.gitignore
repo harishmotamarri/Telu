@@ -1,0 +1,40 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[codz]
+*$py.class
+*.pyc
+
+# C extensions
+*.so
+
+# Environments & Virtual Environments
+.env
+.envrc
+.venv/
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+Model/venv/
+
+# OS Specific
+.DS_Store
+
+# Large ML Models & Training Artifacts
+Model/distilbert_category_model/checkpoint-*/
+Model/distilbert_category_model/*.safetensors
+Model/distilbert_category_model/*.pt
+Model/
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+
+# Unit test / coverage reports
+.coverage
+.pytest_cache/
+.ruff_cache/
+htmlcov/

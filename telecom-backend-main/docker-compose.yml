@@ -1,0 +1,54 @@
+services:
+  ai-service:
+    build:
+      context: ../telecom-ai-service-main/telecom-ai-service-main
+      dockerfile: Dockerfile
+    environment:
+      - HF_TOKEN=${HF_TOKEN:-}
+    ports:
+      - "8001:8001"
+
+  db:
+    image: ankane/pgvector:latest
+    restart: always
+    environment:
+      POSTGRES_DB: telecom_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:alpine
+    restart: always
+    ports:
+      - "6379:6379"
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - ENV=dev
+      - DATABASE_URL=postgresql://postgres:password@db:5432/telecom_db
+      - REDIS_URL=redis://redis:6379/0
+      - AI_SERVICE_URL=http://ai-service:8001/api/v1/analyze
+      - AI_ESCALATE_URL=http://ai-service:8001/api/v1/agents/escalate
+    volumes:
+      - ./app:/app/app
+    depends_on:
+      db:
+        condition: service_started
+      redis:
+        condition: service_started
+      ai-service:
+        condition: service_healthy
+
+volumes:
+  pgdata:

@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: telecom-backend
+  namespace: telecom-complaints
+  labels:
+    app: telecom-backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: telecom-backend
+  template:
+    metadata:
+      labels:
+        app: telecom-backend
+    spec:
+      containers:
+      - name: backend
+        image: telecom-backend:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8000
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: db-credentials
+              key: database-url
+        - name: AI_SERVICE_URL
+          value: "http://telecom-ai-service:8000"
+        resources:
+          limits:
+            cpu: "1000m"
+            memory: "1024Mi"
+          requests:
+            cpu: "500m"
+            memory: "512Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: telecom-backend
+  namespace: telecom-complaints
+spec:
+  selector:
+    app: telecom-backend
+  ports:
+  - protocol: TCP
+    port: 8000
+    targetPort: 8000
+  type: ClusterIP
